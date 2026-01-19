@@ -11,10 +11,66 @@ const progressFill = document.getElementById('progressFill');
 const questionInput = document.getElementById('questionInput');
 const askButton = document.getElementById('askButton');
 const qaResponse = document.getElementById('qaResponse');
+const lessonTitle = document.getElementById('lessonTitle');
+const lessonSubtitle = document.getElementById('lessonSubtitle');
+const lessonLevel = document.getElementById('lessonLevel');
+const lessonExplanation = document.getElementById('lessonExplanation');
+const lessonExample = document.getElementById('lessonExample');
+const lessonTip = document.getElementById('lessonTip');
+const prevLesson = document.getElementById('prevLesson');
+const nextLesson = document.getElementById('nextLesson');
 
 const dataByMode = {
   dax: {
     title: 'DAX',
+    lessons: [
+      {
+        title: 'Lição 1: Soma básica',
+        level: 'Iniciante',
+        subtitle: 'Somar valores é o primeiro passo da análise.',
+        explanation:
+          'Use SUM para somar uma coluna inteira. É o equivalente ao SOMA do Excel, mas sempre no contexto do filtro atual.',
+        example: 'Total Vendas = SUM(Vendas[Valor])',
+        tip: 'Comece pelo total geral, depois refine com filtros.',
+      },
+      {
+        title: 'Lição 2: Contexto de filtro',
+        level: 'Iniciante',
+        subtitle: 'O filtro muda o resultado automaticamente.',
+        explanation:
+          'Se você filtra por mês, região ou produto, a medida se adapta. Isso é o contexto de filtro do DAX.',
+        example: 'Total Vendas = SUM(Vendas[Valor]) // muda com o filtro',
+        tip: 'Teste sua medida em um visual com segmentações.',
+      },
+      {
+        title: 'Lição 3: CALCULATE',
+        level: 'Intermediário',
+        subtitle: 'Controle o filtro com precisão.',
+        explanation:
+          'CALCULATE altera o contexto de filtro para calcular um novo resultado. É a função mais poderosa do DAX.',
+        example:
+          'Total Categoria A = CALCULATE([Total Vendas], Vendas[Categoria] = "A")',
+        tip: 'Use CALCULATE para criar comparações e metas.',
+      },
+      {
+        title: 'Lição 4: Iteradores',
+        level: 'Intermediário',
+        subtitle: 'Faça cálculos linha a linha.',
+        explanation:
+          'SUMX e outras funções com X avaliam uma expressão para cada linha e depois somam o resultado.',
+        example: 'Receita = SUMX(Vendas, Vendas[Quantidade] * Vendas[Preço])',
+        tip: 'Iteradores são ótimos para cálculos de margem.',
+      },
+      {
+        title: 'Lição 5: Inteligência de tempo',
+        level: 'Avançado',
+        subtitle: 'Compare períodos com facilidade.',
+        explanation:
+          'Funções como TOTALYTD e SAMEPERIODLASTYEAR ajudam a criar análises de tempo com uma tabela calendário.',
+        example: 'Total Ano = TOTALYTD([Total Vendas], Calendario[Data])',
+        tip: 'Marque a tabela calendário como tabela de datas.',
+      },
+    ],
     levels: {
       Iniciante: [
         'SUM',
@@ -182,6 +238,55 @@ const dataByMode = {
   },
   powerquery: {
     title: 'Power Query',
+    lessons: [
+      {
+        title: 'Lição 1: Carregar e limpar',
+        level: 'Iniciante',
+        subtitle: 'Comece com dados organizados.',
+        explanation:
+          'Power Query transforma dados antes de chegar ao modelo. Use Table.SelectRows e Table.TransformColumnTypes para limpar.',
+        example: 'Table.TransformColumnTypes(Fonte, {{"Data", type date}})',
+        tip: 'Renomeie etapas para deixar claro o que está acontecendo.',
+      },
+      {
+        title: 'Lição 2: Filtrar e reduzir',
+        level: 'Iniciante',
+        subtitle: 'Menos dados, mais performance.',
+        explanation:
+          'Filtrar linhas e remover colunas desnecessárias melhora desempenho e deixa a base mais leve.',
+        example: 'Table.SelectRows(Fonte, each [Status] = "Ativo")',
+        tip: 'Faça filtros cedo na consulta.',
+      },
+      {
+        title: 'Lição 3: Mesclar tabelas',
+        level: 'Intermediário',
+        subtitle: 'Combine informações de fontes diferentes.',
+        explanation:
+          'Use Table.Join para trazer colunas de outra tabela com base em uma chave comum.',
+        example:
+          'Table.Join(Vendas, "ClienteId", Clientes, "ClienteId", JoinKind.LeftOuter)',
+        tip: 'Confirme se a chave está com o mesmo tipo nas duas tabelas.',
+      },
+      {
+        title: 'Lição 4: Agrupar',
+        level: 'Intermediário',
+        subtitle: 'Resuma dados no pré-processamento.',
+        explanation:
+          'Table.Group permite criar agregações antes do modelo, útil para bases grandes.',
+        example:
+          'Table.Group(Vendas, {"Regiao"}, {{"Total", each List.Sum([Valor]), type number}})',
+        tip: 'Agrupar cedo pode acelerar o modelo.',
+      },
+      {
+        title: 'Lição 5: Automatizar',
+        level: 'Avançado',
+        subtitle: 'Transformações dinâmicas com listas.',
+        explanation:
+          'Funções como List.Generate e List.Transform ajudam a criar colunas e tabelas dinâmicas.',
+        example: 'List.Transform({1..12}, each Date.AddMonths(#date(2024,1,1), _-1))',
+        tip: 'Liste o resultado para checar antes de virar tabela.',
+      },
+    ],
     levels: {
       Iniciante: [
         'Table.SelectRows',
@@ -297,6 +402,53 @@ const dataByMode = {
   },
   logica: {
     title: 'Lógica de Dados',
+    lessons: [
+      {
+        title: 'Lição 1: Modelo estrela',
+        level: 'Iniciante',
+        subtitle: 'Organize fatos e dimensões.',
+        explanation:
+          'O modelo estrela separa fatos (vendas) de dimensões (produto, cliente). Isso facilita filtros e desempenho.',
+        example: 'Fato Vendas + Dim Produto + Dim Cliente + Dim Data',
+        tip: 'Prefira relacionamentos 1:* sempre que possível.',
+      },
+      {
+        title: 'Lição 2: Hierarquia de processamento',
+        level: 'Iniciante',
+        subtitle: 'Entenda a ordem do fluxo.',
+        explanation:
+          'A sequência é: Power Query transforma, o modelo relaciona, DAX calcula, visual mostra.',
+        example: 'ETL → Modelo → Medidas → Visual',
+        tip: 'Problemas de dados geralmente começam na etapa de ETL.',
+      },
+      {
+        title: 'Lição 3: Contexto e granularidade',
+        level: 'Intermediário',
+        subtitle: 'O detalhe certo evita erros.',
+        explanation:
+          'Granularidade é o nível de detalhe. Misturar níveis gera totais errados.',
+        example: 'Vendas por dia vs Vendas por mês',
+        tip: 'Defina a granularidade da tabela fato.',
+      },
+      {
+        title: 'Lição 4: Governança',
+        level: 'Avançado',
+        subtitle: 'Padronize e documente.',
+        explanation:
+          'Crie documentação, dicionário de dados e versionamento de métricas para confiabilidade.',
+        example: 'Tabela de medidas + descrição + responsável',
+        tip: 'Documente tudo que vira KPI.',
+      },
+      {
+        title: 'Lição 5: Performance',
+        level: 'Avançado',
+        subtitle: 'Modelos rápidos encantam.',
+        explanation:
+          'Reduzir cardinalidade e usar agregações melhora a performance do relatório.',
+        example: 'Tabela agregada de vendas por mês',
+        tip: 'Use DAX Studio para identificar gargalos.',
+      },
+    ],
     levels: {
       Iniciante: [
         'Entender diferença entre medidas e colunas calculadas',
@@ -386,6 +538,7 @@ const qaTemplates = [
 let currentMode = 'dax';
 let progress = 45;
 let flashcardIndex = 0;
+let lessonIndex = 0;
 
 const renderLevels = () => {
   const modeData = dataByMode[currentMode];
@@ -401,6 +554,20 @@ const renderLevels = () => {
     `;
     levelGrid.appendChild(card);
   });
+};
+
+const renderLesson = () => {
+  const lessons = dataByMode[currentMode].lessons;
+  const lesson = lessons[lessonIndex % lessons.length];
+  lessonTitle.textContent = lesson.title;
+  lessonSubtitle.textContent = lesson.subtitle;
+  lessonLevel.textContent = lesson.level;
+  lessonExplanation.textContent = lesson.explanation;
+  lessonExample.textContent = lesson.example;
+  lessonTip.textContent = lesson.tip;
+  prevLesson.disabled = lessonIndex === 0;
+  nextLesson.textContent =
+    lessonIndex === lessons.length - 1 ? 'Revisar do início' : 'Próxima lição';
 };
 
 const renderFlashcard = () => {
@@ -421,7 +588,9 @@ modeButtons.forEach((button) => {
     modeButtons.forEach((btn) => btn.classList.remove('active'));
     button.classList.add('active');
     currentMode = button.dataset.mode;
+    lessonIndex = 0;
     renderLevels();
+    renderLesson();
     renderFlashcard();
   });
 });
@@ -459,5 +628,20 @@ askButton.addEventListener('click', () => {
     'Sugestão geral: descreva a fonte de dados, filtre com Table.SelectRows ou use CALCULATE para ajustar filtros. Tente explicar o objetivo com mais detalhes.';
 });
 
+prevLesson.addEventListener('click', () => {
+  if (lessonIndex > 0) {
+    lessonIndex -= 1;
+    renderLesson();
+  }
+});
+
+nextLesson.addEventListener('click', () => {
+  const lessons = dataByMode[currentMode].lessons;
+  lessonIndex = lessonIndex === lessons.length - 1 ? 0 : lessonIndex + 1;
+  renderLesson();
+  updateProgress(5);
+});
+
 renderLevels();
+renderLesson();
 renderFlashcard();

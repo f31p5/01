@@ -152,6 +152,80 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
+.lesson-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 12px 24px rgba(32, 48, 79, 0.08);
+  margin-bottom: 24px;
+}
+
+.lesson-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lesson-badge {
+  background: var(--green);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lesson-body p {
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.lesson-example {
+  background: var(--light);
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.lesson-example pre {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+.lesson-tip {
+  background: #fff8d6;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.lesson-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  gap: 12px;
+}
+
+.lesson-actions button {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#prevLesson {
+  background: #e0e6ef;
+}
+
+#nextLesson {
+  background: var(--green);
+  color: white;
+}
+
 .level-card {
   background: white;
   border-radius: 18px;
