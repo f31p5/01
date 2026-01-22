@@ -19,6 +19,13 @@ const lessonExample = document.getElementById('lessonExample');
 const lessonTip = document.getElementById('lessonTip');
 const prevLesson = document.getElementById('prevLesson');
 const nextLesson = document.getElementById('nextLesson');
+const formulaName = document.getElementById('formulaName');
+const formulaSummary = document.getElementById('formulaSummary');
+const formulaLevel = document.getElementById('formulaLevel');
+const formulaSyntax = document.getElementById('formulaSyntax');
+const formulaExplanation = document.getElementById('formulaExplanation');
+const formulaExample = document.getElementById('formulaExample');
+const exerciseList = document.getElementById('exerciseList');
 
 const dataByMode = {
   dax: {
@@ -539,6 +546,158 @@ let currentMode = 'dax';
 let progress = 45;
 let flashcardIndex = 0;
 let lessonIndex = 0;
+let selectedFormula = null;
+
+const formulaDetails = {
+  dax: {
+    SUM: {
+      summary: 'Soma valores numéricos.',
+      syntax: 'SUM(Tabela[Coluna])',
+      explanation:
+        'Use SUM para somar uma coluna inteira, respeitando o contexto de filtros do relatório.',
+      example: 'Total Vendas = SUM(Vendas[Valor])',
+    },
+    CALCULATE: {
+      summary: 'Recalcula uma medida com novos filtros.',
+      syntax: 'CALCULATE([Medida], Filtro1, Filtro2)',
+      explanation:
+        'CALCULATE altera o contexto de filtro, permitindo cenários como comparar categorias ou períodos.',
+      example:
+        'Total Categoria A = CALCULATE([Total Vendas], Vendas[Categoria] = "A")',
+    },
+    FILTER: {
+      summary: 'Filtra uma tabela com uma condição.',
+      syntax: 'FILTER(Tabela, Condição)',
+      explanation:
+        'FILTER retorna uma tabela filtrada, útil em conjunto com CALCULATE e iteradores.',
+      example: 'Tabela Ativos = FILTER(Clientes, Clientes[Status] = "Ativo")',
+    },
+    SUMX: {
+      summary: 'Soma expressão linha a linha.',
+      syntax: 'SUMX(Tabela, Expressão)',
+      explanation:
+        'SUMX avalia uma expressão para cada linha e soma os resultados, ideal para multiplicações.',
+      example: 'Receita = SUMX(Vendas, Vendas[Quantidade] * Vendas[Preço])',
+    },
+  },
+  powerquery: {
+    'Table.SelectRows': {
+      summary: 'Filtra linhas em uma tabela.',
+      syntax: 'Table.SelectRows(Fonte, each [Coluna] = "Valor")',
+      explanation:
+        'Use Table.SelectRows para manter apenas linhas que atendem a uma condição.',
+      example: 'Table.SelectRows(Fonte, each [Status] = "Ativo")',
+    },
+    'Table.AddColumn': {
+      summary: 'Adiciona uma nova coluna calculada.',
+      syntax: 'Table.AddColumn(Fonte, "NovaColuna", each ...)',
+      explanation:
+        'Crie colunas derivadas antes do modelo para reduzir cálculos no DAX.',
+      example: 'Table.AddColumn(Vendas, "Ano", each Date.Year([Data]))',
+    },
+  },
+  logica: {
+    'Modelo estrela (fato + dimensões)': {
+      summary: 'Estrutura o modelo em fatos e dimensões.',
+      syntax: 'Fato Vendas + Dimensões (Produto, Cliente, Data)',
+      explanation:
+        'Separar fatos e dimensões simplifica relacionamentos e melhora a performance.',
+      example: 'Fato Vendas ligado a Dim Produto, Dim Cliente e Dim Data.',
+    },
+  },
+};
+
+const getDefaultSyntax = (mode, name) => {
+  if (mode === 'powerquery') {
+    return `${name}(Fonte)`;
+  }
+  if (mode === 'logica') {
+    return `Conceito: ${name}`;
+  }
+  return `${name}(Tabela[Coluna])`;
+};
+
+const getDefaultExample = (mode, name) => {
+  if (mode === 'powerquery') {
+    return `${name}(Fonte, ...)`;
+  }
+  if (mode === 'logica') {
+    return `Aplicação: ${name} no modelo de dados.`;
+  }
+  return `Medida = ${name}(Tabela[Coluna])`;
+};
+
+const getFormulaDetail = (mode, name, level) => {
+  const details = formulaDetails[mode]?.[name];
+  if (details) {
+    return details;
+  }
+  const modeLabel = dataByMode[mode].title;
+  return {
+    summary: `${name} em ${modeLabel}.`,
+    syntax: getDefaultSyntax(mode, name),
+    explanation:
+      `Use ${name} para construir análises em ${modeLabel}. Ajuste os argumentos conforme a necessidade do seu cenário.`,
+    example: getDefaultExample(mode, name),
+  };
+};
+
+const shuffle = (items) => items.sort(() => Math.random() - 0.5);
+
+const buildExercises = (mode, name, level) => {
+  const allFormulas = Object.values(dataByMode[mode].levels).flat();
+  const distractors = shuffle(allFormulas.filter((item) => item !== name)).slice(0, 2);
+  const syntax =
+    mode === 'powerquery'
+      ? `${name}(Fonte)`
+      : mode === 'logica'
+      ? `Conceito: ${name}`
+      : `${name}(Tabela[Coluna])`;
+  const syntaxOptions = shuffle([
+    syntax,
+    `${distractors[0] || name}(Tabela[Coluna])`,
+    `${distractors[1] || name}(Tabela[Coluna])`,
+  ]);
+
+  return [
+    {
+      type: 'complete-select',
+      title: 'Complete a fórmula com a função correta.',
+      prompt: `___(Tabela[Coluna])`,
+      options: shuffle([name, ...(distractors.length ? distractors : ['SUM', 'AVERAGE'])]),
+      answer: name,
+    },
+    {
+      type: 'syntax-select',
+      title: 'Escolha a sintaxe correta.',
+      prompt: `Qual opção representa a sintaxe base de ${name}?`,
+      options: syntaxOptions,
+      answer: syntax,
+    },
+    {
+      type: 'argument-select',
+      title: 'Complete o argumento principal.',
+      prompt: `${name}(______)`,
+      options:
+        mode === 'powerquery'
+          ? ['Fonte', 'Tabela[Coluna]', 'Calendario[Data]']
+          : ['Tabela[Coluna]', 'Fonte', 'Lista[Valores]'],
+      answer: mode === 'powerquery' ? 'Fonte' : 'Tabela[Coluna]',
+    },
+    {
+      type: 'complete-input',
+      title: 'Digite o nome da função.',
+      prompt: 'Complete: ____ é a função destacada nesta lição.',
+      answer: name,
+    },
+    {
+      type: 'write-formula',
+      title: 'Escreva a fórmula completa.',
+      prompt: 'Monte a fórmula base usando a função aprendida.',
+      answer: syntax,
+    },
+  ];
+};
 
 const renderLevels = () => {
   const modeData = dataByMode[currentMode];
@@ -550,10 +709,97 @@ const renderLevels = () => {
     card.innerHTML = `
       <h4>${level}</h4>
       <p>${modeData.title} • ${items.length} tópicos</p>
-      <ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>
+      <ul>
+        ${items
+          .map(
+            (item) =>
+              `<li><button class="formula-item" data-formula="${item}" data-level="${level}">${item}</button></li>`
+          )
+          .join('')}
+      </ul>
     `;
     levelGrid.appendChild(card);
   });
+
+  levelGrid.querySelectorAll('.formula-item').forEach((button) => {
+    button.addEventListener('click', () => {
+      const formula = button.dataset.formula;
+      const level = button.dataset.level;
+      selectFormula(formula, level);
+      levelGrid
+        .querySelectorAll('.formula-item')
+        .forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+    });
+
+    if (selectedFormula && button.dataset.formula === selectedFormula) {
+      button.classList.add('active');
+    }
+  });
+};
+
+const renderFormulaDetail = (formula, level) => {
+  const detail = getFormulaDetail(currentMode, formula, level);
+  formulaName.textContent = formula;
+  formulaSummary.textContent = detail.summary;
+  formulaLevel.textContent = level;
+  formulaSyntax.textContent = detail.syntax;
+  formulaExplanation.textContent = detail.explanation;
+  formulaExample.textContent = detail.example;
+  exerciseList.innerHTML = '';
+
+  const exercises = buildExercises(currentMode, formula, level);
+  exercises.forEach((exercise, index) => {
+    const card = document.createElement('div');
+    card.className = 'exercise-card';
+    card.innerHTML = `
+      <h6>Exercício ${index + 1}: ${exercise.title}</h6>
+      <p>${exercise.prompt}</p>
+    `;
+
+    if (exercise.type.endsWith('select')) {
+      const options = document.createElement('div');
+      options.className = 'exercise-options';
+      exercise.options.forEach((option) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = option;
+        btn.addEventListener('click', () => {
+          const isCorrect = option === exercise.answer;
+          btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        });
+        options.appendChild(btn);
+      });
+      card.appendChild(options);
+    } else {
+      const inputWrap = document.createElement('div');
+      inputWrap.className = 'exercise-input';
+      inputWrap.innerHTML = `
+        <input type="text" placeholder="Digite sua resposta" />
+        <button type="button">Verificar</button>
+      `;
+      const feedback = document.createElement('div');
+      feedback.className = 'exercise-feedback';
+      const input = inputWrap.querySelector('input');
+      const button = inputWrap.querySelector('button');
+      button.addEventListener('click', () => {
+        const value = input.value.trim();
+        feedback.textContent =
+          value.toLowerCase() === exercise.answer.toLowerCase()
+            ? '✅ Resposta correta!'
+            : `❌ Quase lá! Resposta esperada: ${exercise.answer}`;
+      });
+      card.appendChild(inputWrap);
+      card.appendChild(feedback);
+    }
+
+    exerciseList.appendChild(card);
+  });
+};
+
+const selectFormula = (formula, level) => {
+  selectedFormula = formula;
+  renderFormulaDetail(formula, level);
 };
 
 const renderLesson = () => {
@@ -592,6 +838,9 @@ modeButtons.forEach((button) => {
     renderLevels();
     renderLesson();
     renderFlashcard();
+    const firstLevel = Object.keys(dataByMode[currentMode].levels)[0];
+    const firstFormula = dataByMode[currentMode].levels[firstLevel][0];
+    selectFormula(firstFormula, firstLevel);
   });
 });
 
@@ -645,3 +894,6 @@ nextLesson.addEventListener('click', () => {
 renderLevels();
 renderLesson();
 renderFlashcard();
+const initialLevel = Object.keys(dataByMode[currentMode].levels)[0];
+const initialFormula = dataByMode[currentMode].levels[initialLevel][0];
+selectFormula(initialFormula, initialLevel);
