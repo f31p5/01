@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DuoDAX - Aprenda DAX, Power Query e Lógica de Dados</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="logo">
+        <span class="chibi">🐥</span>
+        <div>
+          <h1>DuoDAX</h1>
+          <p>Aprenda como no Duolingo: divertido, leve e objetivo.</p>
+        </div>
+      </div>
+      <div class="streak">
+        <span>🔥 Sequência: <strong id="streakCount">3</strong> dias</span>
+        <span>⭐ XP: <strong id="xpCount">120</strong></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h2>Escolha o caminho de aprendizagem</h2>
+          <p>
+            Escolha entre DAX, Power Query ou Lógica de Dados. Nosso mascote chibi vai
+            te guiar com cartões, desafios e dúvidas rápidas.
+          </p>
+          <div class="mode-buttons">
+            <button class="mode-btn active" data-mode="dax">DAX</button>
+            <button class="mode-btn" data-mode="powerquery">Power Query</button>
+            <button class="mode-btn" data-mode="logica">Lógica de Dados</button>
+          </div>
+        </div>
+        <div class="mascot-card">
+          <div class="mascot">✨🐣</div>
+          <p>"Vamos aprender juntos!"</p>
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="aprender">Aprender</button>
+        <button class="tab" data-tab="praticar">Praticar</button>
+        <button class="tab" data-tab="duvidas">Dúvidas</button>
+      </nav>
+
+      <section id="aprender" class="tab-panel active">
+        <div class="section-title">
+          <h3>Trilhas e Fórmulas</h3>
+          <p>
+            Todas as funções de DAX e Power Query estão organizadas por nível. Em Lógica
+            de Dados, cobrimos hierarquia de processamento e boas práticas.
+          </p>
+        </div>
+        <div class="lesson-card">
+          <div class="lesson-header">
+            <div>
+              <h4 id="lessonTitle">Lição 1</h4>
+              <p id="lessonSubtitle">Explique o conceito com exemplos simples.</p>
+            </div>
+            <span class="lesson-badge" id="lessonLevel">Iniciante</span>
+          </div>
+          <div class="lesson-body">
+            <p id="lessonExplanation"></p>
+            <div class="lesson-example">
+              <h5>Exemplo prático</h5>
+              <pre id="lessonExample"></pre>
+            </div>
+            <div class="lesson-tip">
+              <strong>Dica do mascote:</strong>
+              <span id="lessonTip"></span>
+            </div>
+          </div>
+          <div class="lesson-actions">
+            <button id="prevLesson">Voltar</button>
+            <button id="nextLesson">Próxima lição</button>
+          </div>
+        </div>
+        <div class="formula-card" id="formulaCard">
+          <div class="formula-header">
+            <div>
+              <h4 id="formulaName">Selecione uma fórmula</h4>
+              <p id="formulaSummary">Clique em uma fórmula para ver explicações e exercícios.</p>
+            </div>
+            <span class="lesson-badge" id="formulaLevel">-</span>
+          </div>
+          <div class="formula-body">
+            <div class="formula-block">
+              <h5>Sintaxe base</h5>
+              <pre id="formulaSyntax"></pre>
+            </div>
+            <div class="formula-block">
+              <h5>Como usar</h5>
+              <p id="formulaExplanation"></p>
+            </div>
+            <div class="formula-block">
+              <h5>Exemplo aplicado</h5>
+              <pre id="formulaExample"></pre>
+            </div>
+          </div>
+          <div class="exercise-section">
+            <h5>Exercícios (mínimo 5)</h5>
+            <div id="exerciseList" class="exercise-list"></div>
+          </div>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+      </section>
+
+      <section id="praticar" class="tab-panel">
+        <div class="section-title">
+          <h3>Flashcards e Desafios</h3>
+          <p>Responda perguntas do dia a dia com orientação do mascote.</p>
+        </div>
+        <div class="practice-grid">
+          <div class="flashcard" id="flashcard">
+            <div class="flashcard-front">
+              <h4 id="cardQuestion"></h4>
+              <p>Toque para ver a solução.</p>
+            </div>
+            <div class="flashcard-back">
+              <h4>Resposta sugerida</h4>
+              <pre id="cardAnswer"></pre>
+            </div>
+          </div>
+          <div class="challenge">
+            <h4>Desafio Diário</h4>
+            <p id="challengePrompt"></p>
+            <button id="completeChallenge">Marcar como completo</button>
+            <div class="progress">
+              <span>Progresso</span>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="duvidas" class="tab-panel">
+        <div class="section-title">
+          <h3>Dúvidas (IA de Q&A)</h3>
+          <p>
+            Escreva o que você precisa fazer e receba um modelo de fórmula ou passo a
+            passo simples.
+          </p>
+        </div>
+        <div class="qa-box">
+          <textarea id="questionInput" placeholder="Ex: Como somar itens por mês?"></textarea>
+          <button id="askButton">Responder</button>
+          <div class="qa-response" id="qaResponse"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Feito com 💚 para a comunidade Power BI.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
